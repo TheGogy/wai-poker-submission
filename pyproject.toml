@@ -14,10 +14,8 @@ name = "poker-ai"
 version = "0.1.0"
 requires-python = ">=3.10"
 dependencies = [
-    "numpy>=2.2.6",
     "pyyaml>=6.0.3",
     "raylib>=5.5.0.3",
-    "torch>=2.14.1",
 ]
 
 [project.scripts]
