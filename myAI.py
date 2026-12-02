@@ -857,11 +857,18 @@ from policy_net import to_action  # noqa: E402
 
 net = fastpoker.Net(weights.__file__)
 observer = fastpoker.Observer()
+# Sharper than trained: in 50-player fields (experiments/bigfield.py) 0.25 beat 1.0 by +1387 ± 587 and was never worse
+TEMPERATURE = 0.25
+
+me = None  # Our id, which is new every tournament
 
 
 def myAI(state: GameState) -> Action:
+    global observer, me
+    if state.my_player.id != me:  # The competition plays a whole round's matches with one process, so its notes start afresh
+        observer, me = fastpoker.Observer(), state.my_player.id
     cards, feats, mask = observer.observe(state, net.fractions)
     logits = net.logits(cards, feats)
     top = max(logit for logit, ok in zip(logits, mask) if ok)
-    odds = [math.exp(logit - top) if ok else 0.0 for logit, ok in zip(logits, mask)]
+    odds = [math.exp((logit - top) / TEMPERATURE) if ok else 0.0 for logit, ok in zip(logits, mask)]
     return to_action(state, random.choices(range(len(odds)), weights=odds)[0], net.fractions)
